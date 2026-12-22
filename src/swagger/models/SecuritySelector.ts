@@ -37,6 +37,12 @@ export interface SecuritySelector {
    */
   isin?: string;
   /**
+   * The security's symbol as used by the broker `kraken` (can be used to implement broker-specific security matching behavior). E.g. 'PF_XBTUSD'
+   * @type {string}
+   * @memberof SecuritySelector
+   */
+  krakenTicker?: string;
+  /**
    * The security's symbol as used by the broker `sino` (can be used to implement broker-specific security matching behavior)
    * @type {string}
    * @memberof SecuritySelector
@@ -71,6 +77,9 @@ export function SecuritySelectorFromJSONTyped(
     cryptoCode: !exists(json, "cryptoCode") ? undefined : json["cryptoCode"],
     cryptoPair: !exists(json, "cryptoPair") ? undefined : json["cryptoPair"],
     isin: !exists(json, "isin") ? undefined : json["isin"],
+    krakenTicker: !exists(json, "krakenTicker")
+      ? undefined
+      : json["krakenTicker"],
     sinoTicker: !exists(json, "sinoTicker") ? undefined : json["sinoTicker"],
     usTicker: !exists(json, "usTicker") ? undefined : json["usTicker"],
     wkn: !exists(json, "wkn") ? undefined : json["wkn"],
@@ -92,6 +101,7 @@ export function SecuritySelectorToJSONRecursive(
     cryptoCode: value.cryptoCode,
     cryptoPair: value.cryptoPair,
     isin: value.isin,
+    krakenTicker: value.krakenTicker,
     sinoTicker: value.sinoTicker,
     usTicker: value.usTicker,
     wkn: value.wkn,

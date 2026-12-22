@@ -37,6 +37,12 @@ import {
   OAuthLoginFormConfigToJSON,
 } from "./OAuthLoginFormConfig";
 import {
+  SupportedLanguage,
+  SupportedLanguageFromJSON,
+  SupportedLanguageFromJSONTyped,
+  SupportedLanguageToJSON,
+} from "./SupportedLanguage";
+import {
   TradingSessionLifetime,
   TradingSessionLifetimeFromJSON,
   TradingSessionLifetimeFromJSONTyped,
@@ -99,6 +105,12 @@ export interface ClientConfig {
    * @memberof ClientConfig
    */
   enabled: boolean;
+  /**
+   *
+   * @type {SupportedLanguage}
+   * @memberof ClientConfig
+   */
+  forcedLanguage?: SupportedLanguage;
   /**
    * How long guest users will be kept after their last activity.
    * If the user has set up a RecoveryPhrase, `guestUserInactivityTimeoutSecondsRecoveryPhrase` is used instead (if defined).
@@ -196,6 +208,14 @@ export interface ClientConfig {
    * @memberof ClientConfig
    */
   tradingSessionLifetime?: TradingSessionLifetime;
+  /**
+   * If true, texts the API returns avoid naming brokerize, so a whitelabel application does not reveal
+   * who operates the API. The internal server error message, for example, then refers to "the support"
+   * instead of the brokerize support.
+   * @type {boolean}
+   * @memberof ClientConfig
+   */
+  whitelabelMessages?: boolean;
 }
 
 export function ClientConfigFromJSON(json: any): ClientConfig {
@@ -230,6 +250,9 @@ export function ClientConfigFromJSONTyped(
       ? undefined
       : json["cryptoTradingAllowed"],
     enabled: json["enabled"],
+    forcedLanguage: !exists(json, "forcedLanguage")
+      ? undefined
+      : SupportedLanguageFromJSON(json["forcedLanguage"]),
     guestUserInactivityTimeoutSeconds: !exists(
       json,
       "guestUserInactivityTimeoutSeconds",
@@ -272,6 +295,9 @@ export function ClientConfigFromJSONTyped(
     tradingSessionLifetime: !exists(json, "tradingSessionLifetime")
       ? undefined
       : TradingSessionLifetimeFromJSON(json["tradingSessionLifetime"]),
+    whitelabelMessages: !exists(json, "whitelabelMessages")
+      ? undefined
+      : json["whitelabelMessages"],
   };
 }
 
@@ -298,6 +324,7 @@ export function ClientConfigToJSONRecursive(
     cognitoClientIds: value.cognitoClientIds,
     cryptoTradingAllowed: value.cryptoTradingAllowed,
     enabled: value.enabled,
+    forcedLanguage: SupportedLanguageToJSON(value.forcedLanguage),
     guestUserInactivityTimeoutSeconds: value.guestUserInactivityTimeoutSeconds,
     guestUserInactivityTimeoutSecondsRecoveryPhrase:
       value.guestUserInactivityTimeoutSecondsRecoveryPhrase,
@@ -319,6 +346,7 @@ export function ClientConfigToJSONRecursive(
     tradingSessionLifetime: TradingSessionLifetimeToJSON(
       value.tradingSessionLifetime,
     ),
+    whitelabelMessages: value.whitelabelMessages,
   };
 }
 

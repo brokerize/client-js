@@ -83,6 +83,7 @@ export interface PrepareTradeRequest {
   cryptoCode?: string;
   cryptoPair?: string;
   brokerSecurityId?: string;
+  krakenTicker?: string;
 }
 
 /**
@@ -551,6 +552,10 @@ export class TradeApi extends runtime.BaseAPI {
 
     if (requestParameters.brokerSecurityId !== undefined) {
       queryParameters["brokerSecurityId"] = requestParameters.brokerSecurityId;
+    }
+
+    if (requestParameters.krakenTicker !== undefined) {
+      queryParameters["krakenTicker"] = requestParameters.krakenTicker;
     }
 
     const headerParameters: runtime.HTTPHeaders = {};

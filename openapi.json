@@ -691,6 +691,10 @@
           "enabled": {
             "type": "boolean"
           },
+          "forcedLanguage": {
+            "$ref": "#/components/schemas/SupportedLanguage",
+            "description": "Pins the language of the texts the API returns for this client, no matter what the request's\n`Accept-Language` header asks for. Meant for applications that are offered in one language only.\n\nDefault is undefined, meaning `Accept-Language` decides (falling back to `de`)."
+          },
           "guestUserInactivityTimeoutSeconds": {
             "description": "How long guest users will be kept after their last activity.\nIf the user has set up a RecoveryPhrase, `guestUserInactivityTimeoutSecondsRecoveryPhrase` is used instead (if defined).",
             "format": "int32",
@@ -758,6 +762,10 @@
           "tradingSessionLifetime": {
             "$ref": "#/components/schemas/TradingSessionLifetime",
             "description": "How long trading sessions of this client may be used. Note that the actual lifetime is calculated upon\ncreation of the trading_sessions. We prefer expirations during nighttimes and/or weekends, so that users\nare not disturbed during their work.\n\nThe default value is undefined, which means the trading sessions live as long as the owning user.\n\nThe value `ONE_DAY` usually means that the user will expire during the \"next night\".\nThe value `ONE_WEEK` usually means that the user will expire the next weekend.\n\nNote that the trading session may be expired earlier if a `tradingSessionInactivityTimeoutSeconds` is defined.\nThe combination of `guestUserInactivityTimeoutSeconds` together with an undefined lifetime\nfor keeping the trading session as long as the user exists, while the user interacts with the application frequently enough."
+          },
+          "whitelabelMessages": {
+            "description": "If true, texts the API returns avoid naming brokerize, so a whitelabel application does not reveal\nwho operates the API. The internal server error message, for example, then refers to \"the support\"\ninstead of the brokerize support.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -820,6 +828,15 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "forcedLanguage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportedLanguage"
+              }
+            ],
+            "description": "Pins the language of the texts the API returns for this client, no matter what the request's\n`Accept-Language` header asks for. Meant for applications that are offered in one language only.\n\nDefault is undefined, meaning `Accept-Language` decides (falling back to `de`).",
+            "nullable": true
           },
           "guestUserInactivityTimeoutSeconds": {
             "description": "How long guest users will be kept after their last activity.\nIf the user has set up a RecoveryPhrase, `guestUserInactivityTimeoutSecondsRecoveryPhrase` is used instead (if defined).",
@@ -927,6 +944,10 @@
           },
           "tradingSessionLifetime": {
             "$ref": "#/components/schemas/TradingSessionLifetime"
+          },
+          "whitelabelMessages": {
+            "description": "If true, texts the API returns avoid naming brokerize, so a whitelabel application does not reveal\nwho operates the API. The internal server error message, for example, then refers to \"the support\"\ninstead of the brokerize support.\n\nDefault is false.",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -1430,7 +1451,7 @@
       "ErrorResponse": {
         "properties": {
           "code": {
-            "description": "The error code.\nCurrently the following codes are implemented:\n 'TRADING_ERROR', 'AUTH', 'RATE_LIMITED', 'VALIDATION_FAILED', 'MUST_ACCEPT_HINT', 'NO_SESSION_AVAILABLE_FOR_PORTFOLIO',\n 'SECURITY_NOT_FOUND', 'SECURITY_NOT_TRADABLE_AT_EXCHANGE', 'ORDER_REJECTED', 'INTERNAL_SERVER_ERROR', 'MAINTENANCE',\n 'INTERNAL_SERVER_ERROR_BROKER_API' | 'NOT_FOUND' | 'QUOTE_REJECTED_RETRYABLE'",
+            "description": "The error code.\nCurrently the following codes are implemented:\n 'TRADING_ERROR', 'AUTH', 'RATE_LIMITED', 'VALIDATION_FAILED', 'MUST_ACCEPT_HINT', 'NO_SESSION_AVAILABLE_FOR_PORTFOLIO',\n 'SECURITY_NOT_FOUND', 'SECURITY_NOT_TRADABLE_AT_EXCHANGE', 'ORDER_REJECTED', 'INTERNAL_SERVER_ERROR', 'MAINTENANCE',\n 'INTERNAL_SERVER_ERROR_BROKER_API' | 'NOT_FOUND' | 'FORBIDDEN' | 'QUOTE_REJECTED_RETRYABLE'",
             "type": "string"
           },
           "hint": {
@@ -3817,6 +3838,10 @@
             "description": "The security's `isin` (International Securities Identification Number).",
             "type": "string"
           },
+          "krakenTicker": {
+            "description": "The security's symbol as used by the broker `kraken` (can be used to implement broker-specific security matching behavior). E.g. 'PF_XBTUSD'",
+            "type": "string"
+          },
           "sinoTicker": {
             "description": "The security's symbol as used by the broker `sino` (can be used to implement broker-specific security matching behavior)",
             "type": "string"
@@ -4129,6 +4154,10 @@
           "id"
         ],
         "type": "object"
+      },
+      "SupportedLanguage": {
+        "enum": ["de", "en"],
+        "type": "string"
       },
       "SyncError": {
         "properties": {
@@ -11809,6 +11838,15 @@
             "description": "The brokerSecurityId of the given broker. Usually this is unknown initially (but will be included in the response of this call).\nIf you know the brokerSecurityId (e.g. because it is provided in an existing position or order), it will be preferred over\nthe other provided identifiers.",
             "in": "query",
             "name": "brokerSecurityId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The security's symbol at the broker `kraken` e.g. 'PF_XBTUSD'. It names one specific contract and is\ntherefore preferred over `isin` and `cryptoCode` when trading at that broker.",
+            "in": "query",
+            "name": "krakenTicker",
             "required": false,
             "schema": {
               "type": "string"

@@ -237,6 +237,7 @@ export * from "./SizeUnitConstraint";
 export * from "./SmartbrokerClientCfg";
 export * from "./StringMapByOrderModel";
 export * from "./SummarizedTrade";
+export * from "./SupportedLanguage";
 export * from "./SyncError";
 export * from "./SyncHint";
 export * from "./SyncHintAssumeOrderExecuted";

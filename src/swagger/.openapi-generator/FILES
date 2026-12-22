@@ -252,6 +252,7 @@ models/SizeUnitConstraint.ts
 models/SmartbrokerClientCfg.ts
 models/StringMapByOrderModel.ts
 models/SummarizedTrade.ts
+models/SupportedLanguage.ts
 models/SyncError.ts
 models/SyncHint.ts
 models/SyncHintAssumeOrderExecuted.ts

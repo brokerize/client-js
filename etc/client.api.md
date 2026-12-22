@@ -585,6 +585,8 @@ interface ClientConfig {
     cognitoClientIds: Array<string>;
     cryptoTradingAllowed?: boolean;
     enabled: boolean;
+    // Warning: (ae-forgotten-export) The symbol "SupportedLanguage" needs to be exported by the entry point index.d.ts
+    forcedLanguage?: SupportedLanguage;
     guestUserInactivityTimeoutSeconds?: number;
     guestUserInactivityTimeoutSecondsRecoveryPhrase?: number;
     // Warning: (ae-forgotten-export) The symbol "GuestUserLifetime" needs to be exported by the entry point index.d.ts
@@ -603,6 +605,7 @@ interface ClientConfig {
     tradingSessionInactivityTimeoutSeconds?: number | null;
     // Warning: (ae-forgotten-export) The symbol "TradingSessionLifetime" needs to be exported by the entry point index.d.ts
     tradingSessionLifetime?: TradingSessionLifetime;
+    whitelabelMessages?: boolean;
 }
 
 // @public
@@ -1978,6 +1981,7 @@ interface SecuritySelector {
     cryptoCode?: string;
     cryptoPair?: string;
     isin?: string;
+    krakenTicker?: string;
     sinoTicker?: string;
     usTicker?: string;
     wkn?: string;

@@ -55,6 +55,12 @@ import {
   GuestUserLifetimeToJSON,
 } from "./GuestUserLifetime";
 import {
+  SupportedLanguage,
+  SupportedLanguageFromJSON,
+  SupportedLanguageFromJSONTyped,
+  SupportedLanguageToJSON,
+} from "./SupportedLanguage";
+import {
   TradingSessionLifetime,
   TradingSessionLifetimeFromJSON,
   TradingSessionLifetimeFromJSONTyped,
@@ -130,6 +136,15 @@ export interface ClientConfigUpdate {
    * @memberof ClientConfigUpdate
    */
   enabled?: boolean;
+  /**
+   * Pins the language of the texts the API returns for this client, no matter what the request's
+   * `Accept-Language` header asks for. Meant for applications that are offered in one language only.
+   *
+   * Default is undefined, meaning `Accept-Language` decides (falling back to `de`).
+   * @type {SupportedLanguage}
+   * @memberof ClientConfigUpdate
+   */
+  forcedLanguage?: SupportedLanguage | null;
   /**
    * How long guest users will be kept after their last activity.
    * If the user has set up a RecoveryPhrase, `guestUserInactivityTimeoutSecondsRecoveryPhrase` is used instead (if defined).
@@ -245,6 +260,16 @@ export interface ClientConfigUpdate {
    * @memberof ClientConfigUpdate
    */
   tradingSessionLifetime?: TradingSessionLifetime;
+  /**
+   * If true, texts the API returns avoid naming brokerize, so a whitelabel application does not reveal
+   * who operates the API. The internal server error message, for example, then refers to "the support"
+   * instead of the brokerize support.
+   *
+   * Default is false.
+   * @type {boolean}
+   * @memberof ClientConfigUpdate
+   */
+  whitelabelMessages?: boolean;
 }
 
 export function ClientConfigUpdateFromJSON(json: any): ClientConfigUpdate {
@@ -290,6 +315,9 @@ export function ClientConfigUpdateFromJSONTyped(
       ? undefined
       : json["cryptoTradingAllowed"],
     enabled: !exists(json, "enabled") ? undefined : json["enabled"],
+    forcedLanguage: !exists(json, "forcedLanguage")
+      ? undefined
+      : SupportedLanguageFromJSON(json["forcedLanguage"]),
     guestUserInactivityTimeoutSeconds: !exists(
       json,
       "guestUserInactivityTimeoutSeconds",
@@ -354,6 +382,9 @@ export function ClientConfigUpdateFromJSONTyped(
     tradingSessionLifetime: !exists(json, "tradingSessionLifetime")
       ? undefined
       : TradingSessionLifetimeFromJSON(json["tradingSessionLifetime"]),
+    whitelabelMessages: !exists(json, "whitelabelMessages")
+      ? undefined
+      : json["whitelabelMessages"],
   };
 }
 
@@ -382,6 +413,7 @@ export function ClientConfigUpdateToJSONRecursive(
     cognitoClientIds: value.cognitoClientIds,
     cryptoTradingAllowed: value.cryptoTradingAllowed,
     enabled: value.enabled,
+    forcedLanguage: SupportedLanguageToJSON(value.forcedLanguage),
     guestUserInactivityTimeoutSeconds: value.guestUserInactivityTimeoutSeconds,
     guestUserInactivityTimeoutSecondsRecoveryPhrase:
       value.guestUserInactivityTimeoutSecondsRecoveryPhrase,
@@ -410,6 +442,7 @@ export function ClientConfigUpdateToJSONRecursive(
     tradingSessionLifetime: TradingSessionLifetimeToJSON(
       value.tradingSessionLifetime,
     ),
+    whitelabelMessages: value.whitelabelMessages,
   };
 }
 
